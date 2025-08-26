@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Онлайн Чат</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background-color: #4e73df;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f8f9fc;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            line-height: 1.4;
+            position: relative;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .received {
+            background-color: #e6e9ed;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .sent {
+            background-color: #4e73df;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .time {
+            font-size: 11px;
+            margin-top: 5px;
+            opacity: 0.7;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: #fff;
+            border-top: 1px solid #e3e6f0;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 1px solid #e3e6f0;
+            border-radius: 20px;
+            outline: none;
+            font-size: 15px;
+        }
+        
+        .chat-input button {
+            background-color: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 0 20px;
+            margin-left: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .chat-input button:hover {
+            background-color: #3a56c4;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            background-color: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .login-container h2 {
+            margin-bottom: 20px;
+            color: #4e73df;
+        }
+        
+        .login-container input {
+            width: 100%;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            border: 1px solid #e3e6f0;
+            border-radius: 20px;
+            outline: none;
+            font-size: 15px;
+        }
+        
+        .login-container button {
+            background-color: #4e73df;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 12px 30px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+        
+        .login-container button:hover {
+            background-color: #3a56c4;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .typing-indicator {
+            padding: 5px 15px;
+            background-color: #e6e9ed;
+            border-radius: 18px;
+            align-self: flex-start;
+            margin-bottom: 5px;
+            font-style: italic;
+            color: #6c757d;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="login-container">
+        <h2>Вход в чат</h2>
+        <input type="text" id="username-input" placeholder="Введите ваше имя" maxlength="20">
+        <button id="login-btn">Войти в чат</button>
+    </div>
+
+    <div class="chat-container hidden" id="chat-container">
+        <div class="chat-header">
+            Онлайн Чат
+        </div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="message received">
+                <div>Добро пожаловать в чат! Начните общение.</div>
+                <div class="time">Система, только что</div>
+            </div>
+        </div>
+        <div class="typing-indicator" id="typing-indicator">
+            Кто-то печатает...
+        </div>
+        <div class="chat-input">
+            <input type="text" id="message-input" placeholder="Введите сообщение...">
+            <button id="send-btn">Отпр</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginContainer = document.getElementById('login-container');
+            const chatContainer = document.getElementById('chat-container');
+            const usernameInput = document.getElementById('username-input');
+            const loginBtn = document.getElementById('login-btn');
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+            const chatMessages = document.getElementById('chat-messages');
+            const typingIndicator = document.getElementById('typing-indicator');
+            
+            let username = '';
+            let typingTimer = null;
+            
+            // Функция входа в чат
+            loginBtn.addEventListener('click', function() {
+                if (usernameInput.value.trim() !== '') {
+                    username = usernameInput.value.trim();
+                    loginContainer.classList.add('hidden');
+                    chatContainer.classList.remove('hidden');
+                    messageInput.focus();
+                    
+                    // Добавляем приветственное сообщение
+                    addMessage('Добро пожаловать, ' + username + '!', 'Система', true);
+                }
+            });
+            
+            // Вход по нажатию Enter
+            usernameInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+            
+            // Функция отправки сообщения
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message !== '') {
+                    addMessage(message, username, false);
+                    messageInput.value = '';
+                    
+                    // Имитация ответа (в реальном приложении здесь был бы обмен с сервером)
+                    if (Math.random() > 0.5) {
+                        setTimeout(() => {
+                            showTypingIndicator();
+                            setTimeout(() => {
+                                hideTypingIndicator();
+                                addMessage('Привет! Как дела?', 'Собеседник', true);
+                            }, 2000);
+                        }, 1000);
+                    }
+                }
+            }
+            
+            // Отправка по клику на кнопку
+            sendBtn.addEventListener('click', sendMessage);
+            
+            // Отправка по нажатию Enter
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+                
+                // Показываем индикатор набора текста
+                clearTimeout(typingTimer);
+                showTypingIndicator();
+                typingTimer = setTimeout(hideTypingIndicator, 2000);
+            });
+            
+            // Функция добавления сообщения в чат
+            function addMessage(text, sender, isReceived) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message');
+                messageElement.classList.add(isReceived ? 'received' : 'sent');
+                
+                const messageText = document.createElement('div');
+                messageText.textContent = text;
+                
+                const timeElement = document.createElement('div');
+                timeElement.classList.add('time');
+                timeElement.textContent = getCurrentTime();
+                
+                if (!isReceived) {
+                    const senderElement = document.createElement('div');
+                    senderElement.style.fontSize = '12px';
+                    senderElement.style.opacity = '0.7';
+                    senderElement.style.marginBottom = '3px';
+                    senderElement.textContent = sender;
+                    messageElement.appendChild(senderElement);
+                }
+                
+                messageElement.appendChild(messageText);
+                messageElement.appendChild(timeElement);
+                
+                chatMessages.appendChild(messageElement);
+                
+                // Прокрутка вниз
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Функция получения текущего времени
+            function getCurrentTime() {
+                const now = new Date();
+                return now.getHours().toString().padStart(2, '0') + ':' + 
+                       now.getMinutes().toString().padStart(2, '0');
+            }
+            
+            // Показать индикатор набора текста
+            function showTypingIndicator() {
+                typingIndicator.style.display = 'block';
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // Скрыть индикатор набора текста
+            function hideTypingIndicator() {
+                typingIndicator.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
